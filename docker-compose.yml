@@ -1,0 +1,207 @@
+name: amm-pot
+
+services:
+  amm-edge:
+    build:
+      context: ./amm-edge
+      dockerfile: Dockerfile
+    image: amm-edge:local
+    environment:
+      EDGE_TCP_ROUTES: "502=amm-pot-core:5020,102=amm-pot-core:10201,2121=amm-pot-core:2121,30000-30015=amm-pot-core:30000-30015"
+      EDGE_UDP_ROUTES: "16100=amm-pot-core:1161"
+      EDGE_HTTP_TARGET: "http://amm-hmi:8080"
+      EDGE_FTP_PUBLIC_IP: "${EDGE_FTP_PUBLIC_IP:-127.0.0.1}"
+    ports:
+      - "${AMM_EDGE_BIND:-127.0.0.1}:502:502/tcp"
+      - "${AMM_EDGE_BIND:-127.0.0.1}:102:102/tcp"
+      - "${AMM_EDGE_BIND:-127.0.0.1}:2121:2121/tcp"
+      - "${AMM_EDGE_BIND:-127.0.0.1}:16100:16100/udp"
+      - "${AMM_EDGE_BIND:-127.0.0.1}:30000-30015:30000-30015/tcp"
+      - "${AMM_EDGE_BIND:-127.0.0.1}:${AMM_EDGE_HMI_HOST_PORT:-8080}:8080/tcp"
+    volumes:
+      - ammpot_logs:/var/log/ammpot
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=16m
+    read_only: true
+    cap_drop:
+      - ALL
+    pids_limit: 128
+    mem_limit: 128m
+    cpus: 0.5
+    depends_on:
+      - amm-pot-core
+      - amm-hmi
+    networks:
+      - exposed_net
+      - decoy_net
+
+  amm-hmi:
+    build:
+      context: ./amm-hmi
+      dockerfile: Dockerfile
+    image: amm-hmi:local
+    environment:
+      AMM_STATE_URL: "http://amm-pot-core:9001"
+      HONEY_TOKEN_USER: "${HONEY_TOKEN_USER:?set HONEY_TOKEN_USER in .env}"
+      HONEY_TOKEN_PASSWORD: "${HONEY_TOKEN_PASSWORD:?set HONEY_TOKEN_PASSWORD in .env}"
+      OPERATOR_USER: "${OPERATOR_USER:?set OPERATOR_USER in .env}"
+      OPERATOR_PASSWORD: "${OPERATOR_PASSWORD:?set OPERATOR_PASSWORD in .env}"
+    expose:
+      - "8080"
+    volumes:
+      - ammpot_logs:/var/log/ammpot
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=16m
+    read_only: true
+    cap_drop:
+      - ALL
+    pids_limit: 128
+    mem_limit: 128m
+    cpus: 0.5
+    depends_on:
+      - amm-pot-core
+    networks:
+      - decoy_net
+
+  amm-pot-core:
+    build:
+      context: ./amm-pot-core
+      dockerfile: Dockerfile
+    image: amm-pot-core:local
+    command:
+      - --config
+      - /usr/local/lib/python3.14/site-packages/conpot/ammpot.cfg
+      - --template
+      - /tmp/ammpot-runtime/oil_pump_station
+      - --logfile
+      - /var/log/ammpot/conpot.log
+      - --temp_dir
+      - /tmp
+      - --log-max-bytes
+      - "10485760"
+      - --log-backup-count
+      - "3"
+    environment:
+      PYTHONDONTWRITEBYTECODE: "1"
+      PYTHONUNBUFFERED: "1"
+      HONEY_TOKEN_USER: "${HONEY_TOKEN_USER:?set HONEY_TOKEN_USER in .env}"
+      HONEY_TOKEN_PASSWORD: "${HONEY_TOKEN_PASSWORD:?set HONEY_TOKEN_PASSWORD in .env}"
+    expose:
+      - "5020"
+      - "10201"
+      - "2121"
+      - "30000-30015"
+      - "9001"
+      - "1161/udp"
+    volumes:
+      - ammpot_logs:/var/log/ammpot
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m
+    read_only: true
+    cap_drop:
+      - ALL
+    pids_limit: 256
+    mem_limit: 512m
+    cpus: 1.0
+    networks:
+      - decoy_net
+
+  amm-shipper:
+    build:
+      context: ./amm-shipper
+      dockerfile: Dockerfile
+    image: amm-shipper:local
+    environment:
+      SPLUNK_HEC_URL: "https://splunk:8088/services/collector/event"
+      SPLUNK_HEC_TOKEN: "${SPLUNK_HEC_TOKEN:?set SPLUNK_HEC_TOKEN in .env}"
+      SPLUNK_HEC_SKIP_VERIFY: "true"
+      AMM_AI_URL: "http://amm-ai:9200"
+      AMM_SENSOR_HOST: "PBS04-PLC-01"
+    volumes:
+      - ammpot_logs:/var/log/ammpot:ro
+      - amm_shipper_state:/var/lib/amm-shipper
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=16m
+    read_only: true
+    cap_drop:
+      - ALL
+    pids_limit: 64
+    mem_limit: 256m
+    cpus: 0.5
+    depends_on:
+      - amm-ai
+      - splunk
+    networks:
+      - soc_net
+
+  amm-ai:
+    build:
+      context: ./amm-ai
+      dockerfile: Dockerfile
+    image: amm-ai:local
+    environment:
+      AMM_AI_MODEL_DIR: /opt/models
+      AMM_AI_WINDOW_SECONDS: "300"
+      AMM_HONEY_TOKEN_USER: "${HONEY_TOKEN_USER:?set HONEY_TOKEN_USER in .env}"
+    expose:
+      - "9200"
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=32m
+    read_only: true
+    cap_drop:
+      - ALL
+    pids_limit: 96
+    mem_limit: 768m
+    cpus: 1.0
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:9200/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 8
+      start_period: 20s
+    networks:
+      - soc_net
+
+  splunk:
+    image: splunk/splunk:latest
+    environment:
+      SPLUNK_START_ARGS: "--accept-license"
+      SPLUNK_GENERAL_TERMS: "--accept-sgt-current-at-splunk-com"
+      SPLUNK_PASSWORD: "${SPLUNK_PASSWORD:?set SPLUNK_PASSWORD in .env}"
+      SPLUNK_HEC_TOKEN: "${SPLUNK_HEC_TOKEN:?set SPLUNK_HEC_TOKEN in .env}"
+      SPLUNK_LICENSE_URI: "Free"
+      SPLUNK_HOME_OWNERSHIP_ENFORCEMENT: "false"
+    ports:
+      - "127.0.0.1:8000:8000/tcp"
+      - "127.0.0.1:8089:8089/tcp"
+    volumes:
+      - splunk_data:/opt/splunk/var
+      - ./splunk/apps/amm_pot:/opt/splunk/etc/apps/amm_pot:ro
+    mem_limit: 5g
+    cpus: 2.5
+    pids_limit: 2048
+    healthcheck:
+      test: ["CMD-SHELL", "curl -kfsS https://127.0.0.1:8088/services/collector/health >/dev/null"]
+      interval: 15s
+      timeout: 10s
+      retries: 30
+      start_period: 180s
+    networks:
+      - soc_net
+
+networks:
+  exposed_net:
+    name: amm-pot-exposed
+  decoy_net:
+    name: amm-pot-decoy
+    internal: true
+  soc_net:
+    name: amm-pot-soc
+
+volumes:
+  ammpot_logs:
+    name: amm-pot-logs
+  amm_shipper_state:
+    name: amm-pot-shipper-state
+  splunk_data:
+    name: amm-pot-splunk-data

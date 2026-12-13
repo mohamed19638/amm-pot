@@ -1,0 +1,50 @@
+<form version="1.1" theme="dark">
+  <label>AMM-Pot OT Security Operations</label>
+  <description>Behavior, protocol activity, HMI access, and pump process impact.</description>
+  <fieldset submitButton="false">
+    <input type="time" token="time_window">
+      <label>Time range</label>
+      <default><earliest>-24h</earliest><latest>now</latest></default>
+    </input>
+  </fieldset>
+  <row>
+    <panel><title>Active threat actors and risk scores</title><table>
+      <search><query>search index=ammpot sourcetype="ammpot:ai" | eval mitre_ics_ttps=mvjoin('mitre_ics_ttps{}', ", ") | stats latest(risk_score) as risk_score latest(predicted_attack_type) as predicted_attack_type latest(kill_chain_stage) as kill_chain_stage latest(mitre_ics_ttps) as mitre_ics_ttps latest(attacker_skill_profile) as attacker_skill_profile latest(reasoning) as reasoning by real_src_ip | sort - risk_score</query><earliest>$time_window.earliest$</earliest><latest>$time_window.latest$</latest></search>
+      <option name="count">10</option><option name="drilldown">row</option>
+    </table></panel>
+    <panel><title>Attacker kill-chain and MITRE ATT&amp;CK for ICS timeline</title><table>
+      <search><query>search index=ammpot sourcetype="ammpot:ai" | eval mitre_ics_ttps=mvjoin('mitre_ics_ttps{}', ", ") | table _time real_src_ip risk_score predicted_attack_type kill_chain_stage mitre_ics_ttps reasoning | sort - _time</query><earliest>$time_window.earliest$</earliest><latest>$time_window.latest$</latest></search>
+      <option name="count">15</option>
+    </table></panel>
+  </row>
+  <row>
+    <panel><title>Live edge scans and raw probe payloads</title><table>
+      <search><query>search index=ammpot sourcetype="ammpot:edge" | table _time real_src_ip listen_port event_type first_payload_hex bytes_in bytes_out duration_ms reason edge_session_id | sort - _time</query><earliest>$time_window.earliest$</earliest><latest>$time_window.latest$</latest></search>
+      <option name="count">20</option>
+    </table></panel>
+    <panel><title>ICS protocol actions and decoy FTP activity</title><table>
+      <search><query>search index=ammpot sourcetype="ammpot:ics" | table _time real_src_ip protocol event_type request response data src_port dst_port edge_session_id | sort - _time</query><earliest>$time_window.earliest$</earliest><latest>$time_window.latest$</latest></search>
+      <option name="count">20</option>
+    </table></panel>
+  </row>
+  <row>
+    <panel><title>Fake HMI logins and setpoint tampering</title><table>
+      <search><query>search index=ammpot sourcetype="ammpot:hmi" | where event_type="login_attempt" OR event_type="control_change" | table _time real_src_ip event_type username honey_token_hit auth_success controls edge_session_id | sort - _time</query><earliest>$time_window.earliest$</earliest><latest>$time_window.latest$</latest></search>
+      <option name="count">20</option>
+    </table></panel>
+    <panel><title>Simulated plant physical impact</title><chart>
+      <search><query>search index=ammpot sourcetype="ammpot:physics" | spath path=process_state.actual_rpm output=actual_rpm | spath path=process_state.pressure_bar output=pressure_bar | spath path=process_state.temp_c output=temp_c | timechart span=10s avg(actual_rpm) as actual_rpm avg(pressure_bar) as pressure_bar avg(temp_c) as temp_c</query><earliest>$time_window.earliest$</earliest><latest>$time_window.latest$</latest></search>
+      <option name="charting.chart">line</option><option name="legend.placement">bottom</option>
+    </chart></panel>
+  </row>
+  <row>
+    <panel><title>FTP credential and honey-file retrieval</title><table>
+      <search><query>search index=ammpot sourcetype="ammpot:ics" protocol="ftp" | spath | where match(request, "(?i)RETR.*(scada_service_creds.env|PBS04_Register_Map.csv|plc_backup_notes.txt)") | table _time real_src_ip request response edge_session_id</query><earliest>$time_window.earliest$</earliest><latest>$time_window.latest$</latest></search>
+      <option name="count">20</option>
+    </table></panel>
+    <panel><title>Attacker session correlation by source IP</title><table>
+      <search><query>search index=ammpot (sourcetype="ammpot:edge" OR sourcetype="ammpot:ics" OR sourcetype="ammpot:hmi" OR sourcetype="ammpot:physics" OR sourcetype="ammpot:ai") | spath | stats values(edge_session_id) as sessions values(protocol) as protocols values(event_type) as events latest(risk_score) as risk_score by real_src_ip | sort - risk_score</query><earliest>$time_window.earliest$</earliest><latest>$time_window.latest$</latest></search>
+      <option name="count">20</option>
+    </table></panel>
+  </row>
+</form>

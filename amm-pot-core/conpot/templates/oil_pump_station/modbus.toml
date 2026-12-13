@@ -1,0 +1,23 @@
+[modbus]
+enabled = true
+host = "0.0.0.0"
+port = 5020
+mode = "serial"
+delay = 30
+umas_enabled = true
+umas_cpu_state_key = "plc_cpu_running"
+umas_cpu_origin_key = "plc_cpu_origin"
+
+[modbus.device_info]
+VendorName = "Siemens"
+ProductCode = "SIMATIC S7-300"
+MajorMinorRevision = "3.15"
+
+[[modbus.slaves]]
+id = 1
+blocks = [
+  { name = "memoryModbusSlave1BlockA", type = "COILS", starting_address = 0, size = 8, content = "memoryModbusSlave1BlockA" },
+  { name = "memoryModbusSlave1BlockB", type = "DISCRETE_INPUTS", starting_address = 0, size = 16, content = "memoryModbusSlave1BlockB" },
+  { name = "memoryModbusSlave1BlockC", type = "ANALOG_INPUTS", starting_address = 0, size = 8, content = "memoryModbusSlave1BlockC" },
+  { name = "memoryModbusSlave1BlockD", type = "HOLDING_REGISTERS", starting_address = 0, size = 10, content = "memoryModbusSlave1BlockD" },
+]

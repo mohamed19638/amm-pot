@@ -1,0 +1,11 @@
+reference,name,units,access
+40001,target_rpm,rpm,read_write
+40002,valve_open_pct,percent,read_write
+40003,pressure_trip_cbar,centibar,read_write
+40004,actual_rpm,rpm,read_only
+40005,pressure_bar,bar,read_only
+40006,flow_m3h,cubic_metres_per_hour,read_only
+40007,temp_c,celsius,read_only
+40008,vibration_mms,millimetres_per_second,read_only
+40009,power_kw,kilowatts,read_only
+40010,tank_level_pct,percent,read_only

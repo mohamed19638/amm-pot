@@ -1,0 +1,6 @@
+PBS-04 booster station PLC backup notes
+Controller: PBS-04-PLC-01 (SIMATIC S7-300 / CPU 315-2 PN/DP)
+Maintenance window: Sunday 02:00-04:00 local
+Process setpoints are in Modbus holding registers 40001-40003 and S7 DB1 bytes 12-17.
+Telemetry is mirrored in Modbus holding registers 40004-40010 and S7 DB1 bytes 0-11.
+Emergency stop is Modbus coil 1 / S7 output byte 0 bit 1.

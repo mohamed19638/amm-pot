@@ -1,0 +1,34 @@
+[core.template]
+unit = "Pipeline Booster Station PBS-04"
+vendor = "Siemens"
+description = "Oil-pipeline booster station process control system"
+protocols = ["ftp", "modbus", "s7comm", "snmp"]
+creator = "Siemens AG"
+
+[core.databus.key_value_mappings]
+FacilityName = "Pipeline Booster Station PBS-04"
+SystemName = "PBS-04-PLC-01"
+SystemDescription = "SIMATIC S7-300 booster-pump controller"
+Copyright = "Siemens AG"
+Uptime = { function = "conpot.emulators.misc.uptime.Uptime" }
+s7_id = "PBS04-PLC-0315"
+s7_module_type = "CPU 315-2 PN/DP"
+s7_db1 = { value = "bytearray(256)" }
+s7_merkers = { value = "bytearray(128)" }
+s7_inputs = { value = "bytearray(32)" }
+s7_outputs = { value = "bytearray(32)" }
+plc_cpu_running = { value = "[1]" }
+plc_cpu_origin = "unknown"
+sysObjectID = "1.3.6.1.4.1.4329.6"
+sysContact = "PBS-04 Maintenance Desk"
+sysName = "PBS-04-PLC-01"
+sysLocation = "Pipeline Booster Station PBS-04"
+sysServices = "72"
+oil_plant = { function = "conpot.emulators.plc.oil_plant.OilPlantCycle", params = [100] }
+
+# Modbus address offsets are zero-based. Holding register offset 0 corresponds
+# to reference 40001; the following two offsets are 40002 and 40003.
+memoryModbusSlave1BlockA = { value = "[1, 0, 0, 0, 0, 0, 0, 0]" }
+memoryModbusSlave1BlockB = { value = "[0 for b in range(0,16)]" }
+memoryModbusSlave1BlockC = { value = "[0 for b in range(0,8)]" }
+memoryModbusSlave1BlockD = { value = "[2800, 85, 8500, 0, 0, 0, 0, 0, 0, 0]" }

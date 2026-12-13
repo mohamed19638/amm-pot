@@ -1,0 +1,42 @@
+[ftp]
+enabled = true
+host = "0.0.0.0"
+port = 2121
+
+[ftp.device_info]
+enabled_commands = ["USER", "PASS", "SYST", "PWD", "TYPE", "PASV", "SIZE", "LIST", "NLST", "RETR", "QUIT", "NOOP", "CWD", "CDUP", "HELP"]
+device_type = "Siemens"
+banner = "PBS-04 maintenance service ready."
+max_login_attempts = 5
+sever_timeout = 60
+motd = "Pipeline Booster Station PBS-04 maintenance repository. Authorized access only."
+stou_suffix = "pbs04"
+stou_prefix = "maint"
+
+[ftp.ftp_users]
+group = "45:ftp"
+users = [
+  { uid = 100, uname = "__AMM_HONEY_TOKEN_USER__", password = "__AMM_HONEY_TOKEN_PASSWORD__" },
+]
+anon_enabled = false
+
+[ftp.ftp_vfs]
+path = "/data/ftp/"
+add_src = "/usr/local/lib/python3.14/site-packages/conpot/templates/oil_pump_station/ftp"
+data_fs_subdir = "ftp"
+default_owner = 100
+default_perms = "0o755"
+upload_file_perms = "0o644"
+mkdir_directory_perms = "0o755"
+max_upload_size = 1048576
+max_total_upload_size = 10485760
+max_upload_files = 100
+passive_ports = [30000, 30001, 30002, 30003, 30004, 30005, 30006, 30007, 30008, 30009, 30010, 30011, 30012, 30013, 30014, 30015]
+files = [
+  { path = "/data/ftp/PBS04_Register_Map.csv", owner_uid = 100, perms = "0o644", last_accessed = 1765315200, last_modified = 1765315200 },
+  { path = "/data/ftp/plc_backup_notes.txt", owner_uid = 100, perms = "0o644", last_accessed = 1765315200, last_modified = 1765315200 },
+  { path = "/data/ftp/scada_service_creds.env", owner_uid = 100, perms = "0o640", last_accessed = 1765315200, last_modified = 1765315200 },
+]
+dirs = [
+  { path = "/", recursive = true, owner_uid = 100, perms = "0o755", last_accessed = 1765315200, last_modified = 1765315200 },
+]

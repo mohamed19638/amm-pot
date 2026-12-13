@@ -1,0 +1,100 @@
+[build-system]
+requires = ["setuptools>=84.1.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "conpot"
+description = "Conpot is an ICS honeypot with the goal to collect intelligence about the motives and methods of adversaries targeting industrial control systems"
+readme = "README.md"
+license = "GPL-2.0-only"
+authors = [{ name = "MushMush Foundation", email = "glaslos@gmail.com" }]
+keywords = ["ICS", "SCADA", "honeypot"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python",
+    "Topic :: Security",
+]
+requires-python = ">=3.14"
+dynamic = ["version"]
+dependencies = [
+    "pysnmp>=7.1.22,<8",
+    "pysmi>=1.6.1",
+    "pyasn1==0.6.5",
+    "schema",
+    "crc16",
+    "natsort",
+    "scapy>=2.6.0,<3",
+    "hpfeeds3",
+    "pymodbus==3.11.4",
+    "bacpypes3==0.0.108",
+    "pyghmi>=1.6.19,<2",
+    "cm-ethernetip==0.1.0",
+    # Official fs (pyfilesystem2) last release still imports removed pkg_resources
+    # under setuptools>=82; use community fork with that dependency dropped.
+    "fs @ git+https://github.com/ihaveamac/pyfilesystem2.git@266dff7984b66425d38cbd6cf7c5f18a8a98d369",
+    "python-slugify",
+    "tftpy",
+    "cryptography==50.0.0",
+    "psutil",
+    "aiohttp==3.14.4",
+    "dnp3py==0.4.0",
+    "asyncua==2.0.1",
+]
+
+[project.urls]
+Homepage = "http://conpot.org"
+Documentation = "https://conpot.readthedocs.io/"
+Source = "https://github.com/mushorg/conpot"
+
+[project.scripts]
+conpot = "conpot.cli:main"
+
+[tool.setuptools]
+include-package-data = false
+
+[tool.setuptools.dynamic]
+version = { attr = "conpot.__version__" }
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["conpot*"]
+
+# Non-Python assets formerly pulled in via MANIFEST.in.
+[tool.setuptools.package-data]
+conpot = [
+    "data.tar",
+    "testing.cfg",
+    "templates/**/*",
+    "tests/data/**/*",
+    "tests/data/**/.gitignore",
+]
+
+[tool.setuptools.exclude-package-data]
+conpot = ["**/__pycache__/*", "**/*.py", "**/*.pyc", "ConpotTempFS/**"]
+
+[dependency-groups]
+dev = [
+    { include-group = "docs" },
+    "black==26.10.1",
+    "freezegun",
+    "pytest",
+    "requests",
+]
+docs = [
+    "sphinx",
+    "sphinx_rtd_theme",
+]
+
+[tool.black]
+target-version = ["py314"]
+required-version = "26.10.1"
+
+[tool.pytest.ini_options]
+minversion = "8.0"
+addopts = "-ra -q"
+testpaths = ["conpot/tests"]

@@ -1,0 +1,32 @@
+[snmp]
+enabled = true
+host = "0.0.0.0"
+port = 1161
+engine_id = "800010e905a104040401"
+
+[[snmp.config]]
+name = "tarpit"
+command = "get"
+value = "0.1;0.2"
+
+[[snmp.config]]
+name = "tarpit"
+command = "next"
+value = "0.0;0.1"
+
+[[snmp.config]]
+name = "evasion"
+command = "get"
+value = "120;240"
+
+[[snmp.mibs]]
+name = "SNMPv2-MIB"
+symbols = [
+  { name = "sysDescr", value = "SystemDescription" },
+  { name = "sysObjectID", value = "sysObjectID" },
+  { name = "sysUpTime", value = "Uptime" },
+  { name = "sysContact", value = "sysContact" },
+  { name = "sysName", value = "sysName" },
+  { name = "sysLocation", value = "sysLocation" },
+  { name = "sysServices", value = "sysServices" },
+]

@@ -1,0 +1,79 @@
+Conpot (unreleased)
+    * Corrected Modbus Function 17 framing; added per-unit device identifiers and opt-in shared CPU state
+    * Added Beckhoff ADS/AMS TCP honeypot subset (#277)
+    * ADS honeypot answers UDP/48899 Identify for TwinCAT broadcast search (#277)
+    * Added DNP3/TCP outstation honeypot (#647)
+    * Removed STIX/TAXII reporting sink and related dependencies
+    * Added unsecured IEC 61850-90-5 R-GOOSE (UDP) honeypot subset (#208)
+    * Added IEC 60870-6 ICCP/TASE.2 (ISO-on-TCP) called-endpoint honeypot subset (#70)
+    * Added OPC UA (opc.tcp) honeypot via asyncua UaProcessor; Conpot owns accept (#82)
+    * Added KNXnet/IP UDP SEARCH/DESCRIPTION gateway honeypot subset (#218)
+    * Added HART-IP TCP gateway honeypot subset (session + Cmd 0/20) (#219)
+    * Implemented Kamstrup meter KMP login command (CID 0x92) (#177)
+
+Conpot 1.0.0 (release 2026-09-20)
+    * Platform rewrite: asyncio runtime (gevent removed), current CPython, GitHub Actions CI
+    * Templates migrated from XML to TOML with a flatter profile layout
+    * Breaking: structured attack-event logging (schema_version 1) across JSON, SQLite, syslog, HPFriends, and TAXII
+    * Attack events include event_time distinct from session start; syslog receives attack JSON explicitly
+    * Breaking: HPFriends/JSON attack payloads use session_id/protocol/flat endpoints instead of id/data_type/remote tuples
+    * Protocol library migrations: pymodbus, bacpypes3, aiohttp, cm-ethernetip; cryptography instead of PyCrypto
+    * S7 read/write and PLC-stop; Modbus DoS fix for unbounded oversized reads
+    * IEC 104 IOA/endianness and types 100–103; SNMP default listen port 16100
+    * Removed MAC-address spoofing and custom SNMP MIB compilation
+    * Docker image and published-port overhaul; treat this as a breaking upgrade from 0.5.x/0.6.0
+
+Conpot 0.6.0 (release 2018-08-19)
+    * Python 3 beta
+
+Conpot 0.5.2 (release 2018-08-06)
+    * Improved Docker compatibility
+    * Support for IEC104-1
+    * Support for ENIP/CIP
+    * Added JSON logging option
+    * Various bug fixes
+
+Conpot 0.5.1 (release 2015-11-08)
+    * Maintenance release
+
+Conpot 0.5.0 (release 2015-11-08)
+    * Added Dockerfile to run Conpot in a container.
+    * Added feature to change MAC address.
+    * Support for BACnet protocol
+    * Support for IPMI protocol
+    * Support for Guardian AST devices
+    * Various bug fixes
+    * Improved test coverage
+    * Added documentation for CentOS
+
+Conpot 0.4.0 (release 2015-01-03)
+    * Rework of template engine, templates are now specified as directories.
+    * Numerous bugfixes and minor enhancements.
+
+Conpot 0.3.1 (release 2014-09-25)
+    * Added MySQL logging.
+    * Added Kamstrup managment protocol (telnet).
+    * Numerous bugfixes and minor enhancements.
+
+Conpot 0.3.0 (release 2014-08-10)
+    * Moved all honeypot configuration to XML templates.
+    * Added STIX and TAXII reporting.
+    * Added Kamstrup smart meter protocol.
+    * Numerous bugfixes and minor enhancements.
+
+Conpot 0.2.1 (release 2013-05-29)
+    * Fixed modbus_tk install issue.
+
+Conpot 0.2.0 (release 2013-05-25)
+    * Added support for loading of MIBs (issue #46).
+    * All dependencies are now installed automatically (issue #39).
+    * Fixed logging of SNMPv3 requests (issue #24).
+    * HPFriends client added.
+
+Conpot 0.1.1 (release 2013-05-13)
+    * Fixed root logger.
+    * Updated documentation.
+    * Various minor cleanups.
+
+Conpot 0.1.0 (release 2013-05-10)
+    * First release.
