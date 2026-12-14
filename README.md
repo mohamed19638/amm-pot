@@ -62,3 +62,5 @@ Do not use `docker-compose down -v` unless you intend to delete the named event,
 ## Documentation
 
 The complete product requirements, target architecture, component contracts, data model, and technical delivery plan are in the [AMM-Pot documentation suite](docs/00-README.md). It distinguishes implemented MVP behavior from planned platform capabilities.
+
+PDF editions with architecture and data-flow diagrams are in [`output/pdf/`](output/pdf/): [Solution Architecture](output/pdf/01-solution-architecture.pdf), [Software Architecture](output/pdf/02-software-architecture.pdf), [Database Specification](output/pdf/03-database-specification.pdf), [Feature List and Progress](output/pdf/04-feature-list-and-progress.pdf), and [Technical Specification](output/pdf/05-technical-specification.pdf).
